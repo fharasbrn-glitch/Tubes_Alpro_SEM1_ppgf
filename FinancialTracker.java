@@ -4,7 +4,7 @@ import java.util.Scanner;
 class FianancialTracker{
 	public String = username;
 
-	static class Transaksi{
+	class Transaksi{
 		String jenis;
 		String keterangan;
 		String kategori;
@@ -20,7 +20,7 @@ class FianancialTracker{
 		}
 	}
 
-	static class SavingGoals{
+	class SavingGoals{
 		String nama;
 		double target;
 		double terkumpul;
