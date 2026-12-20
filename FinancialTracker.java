@@ -20,6 +20,22 @@ class FianancialTracker{
 		}
 	}
 
+	static class SavingGoals{
+		String nama;
+		double target;
+		double terkumpul;
+
+		SavingGoals(String nama, double target, double terkumpul){
+			this.nama = nama;
+			this.target = target;
+			this.terkumpul = terkumpul;
+		}
+
+		double persentase(){
+			return terkumpul/target * 100;
+		}
+	}
+
 	public static void main(String[] args){
 		Scanner input = new Scanner(System.in);
 		int fitur;
