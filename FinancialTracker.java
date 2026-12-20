@@ -13,9 +13,9 @@ class FinancialTracker{
 		String tanggal;
 
 		Transaksi(String jenis, String keterangan, string kategori, double nominal, string tanggal){
-			this.jenis      = jenis;
+			this.jenis = jenis;
 			this.keterangan = keterangan;
-			this.kategori   = kategori;
+			this.kategori = kategori;
 			this.nominal = nominal;
 			this.tanggal = tanggal
 		}
@@ -56,7 +56,7 @@ class FinancialTracker{
 				System.out.println("Menu Presentase Pengeluaran Per-Kategori");
 				break;
 			case 6:
-				System.out.println("Menu Savig Goals");
+				System.out.println("Menu Saving Goals");
 				break;
 			case 7:
 				System.out.println("Menu Budget");
