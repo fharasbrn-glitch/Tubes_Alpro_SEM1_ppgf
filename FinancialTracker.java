@@ -1,6 +1,9 @@
 import java.util.Scanner;
 
 public class FinancialTracker {
+class FinancialTracker{
+	public String = username;
+
 
 	// DATA LOGIN
 	private final String USERNAME = "powerpuff";
