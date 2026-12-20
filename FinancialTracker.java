@@ -12,6 +12,7 @@ class FianancialTracker{
 		double nominal;
 		String tanggal;
 
+<<<<<<< Updated upstream
 		Transaksi(String jenis, String keterangan, string kategori, double nominal, string tanggal){
 			this.jenis      = jenis;
 			this.keterangan = keterangan;
@@ -19,6 +20,38 @@ class FianancialTracker{
 			this.nominal = nominal;
 			this.tanggal = tanggal
 		}
+=======
+			switch (fitur){
+			case 1:
+				System.out.println("Menu Tambah Pemasukan");
+				break;
+			case 2:
+				System.out.println("Menu Tambah Pengeluaran");
+				break;
+			case 3:
+				System.out.println("Menu Riwayat Transaksi");
+				break;
+			case 4:
+				System.out.println("Menu Tampilkan Saldo");
+				break;
+			case 5:
+				System.out.println("Menu Presentase Pengeluaran Per-Kategori");
+				break;
+			case 6:
+				System.out.println("Menu Saving Goals");
+				break;
+			case 7:
+				System.out.println("Menu Budget");
+				break;
+			case 8:
+				System.out.println("Terima Kasih");
+				break;
+			default:
+				System.out.println("System Tidak Valid!");
+			}
+
+		} while (fitur != 8);
+>>>>>>> Stashed changes
 	}
 	
 }
