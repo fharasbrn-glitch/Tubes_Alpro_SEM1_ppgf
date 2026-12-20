@@ -89,7 +89,7 @@ class FianancialTracker{
 				System.out.println("Menu Presentase Pengeluaran Per-Kategori");
 				break;
 			case 6:
-				System.out.println("Menu Savig Goals");
+				System.out.println("Menu Saving Goals");
 				break;
 			case 7:
 				System.out.println("Menu Budget");
