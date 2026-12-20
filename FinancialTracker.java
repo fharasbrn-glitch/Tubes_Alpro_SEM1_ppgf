@@ -1,9 +1,15 @@
-import java.util.Arraylist;
 import java.util.Scanner;
 
-class FianancialTracker{
-	public String = username;
+public class FinancialTracker {
 
+	// DATA LOGIN
+	private final String USERNAME = "powerpuff";
+	private final String PASSWORD = "3girls";
+
+	private final double BATAS_PERINGATAN = 80.0; //persen
+
+	private final Transaksi[] transaksi = new Transaksi[100];
+	private int jumlahTransaksi = 0;
 
 	static class Transaksi{
 		String jenis;
@@ -12,7 +18,7 @@ class FianancialTracker{
 		double nominal;
 		String tanggal;
 
-		Transaksi(String jenis, String keterangan, string kategori, double nominal, string tanggal){
+		Transaksi(String jenis, String keterangan, String kategori, double nominal, String tanggal){
 			this.jenis = jenis;
 			this.keterangan = keterangan;
 			this.kategori = kategori;
@@ -22,7 +28,33 @@ class FianancialTracker{
 	}
 
 	public static void main(String[] args){
+		FinancialTracker app = new FinancialTracke();
+		app.jalankan();
 		Scanner input = new Scanner(System.in);
+
+		public void jalankan() {
+			login();
+		}
+
+		public void login() {
+			boolean berhasil = false;
+			System.out.println("========== PERSONAL FINANCE TRACKER ==========");
+			while (!berhasil)  {
+				System.out.println("Username : ");
+				String user = input.nextLine();
+				System.out.println("Password : ");
+				String pass = input.nextLine();
+
+				if (user.equals(USERNAME) && pass.equals(PASSWORD)) {
+					berhasil = true;
+					System.out.println("Login Berhasil. Selamat Datang!");
+				} else {
+					System.out.println("Login Gagal! Useraname atau Password Salah.\n");
+				}
+			}
+		}
+
+
 		int fitur;
 
 		do{
