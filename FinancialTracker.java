@@ -33,7 +33,6 @@ class FinancialTracker{
 	public static void main(String[] args){
 		FinancialTracker app = new FinancialTracke();
 		app.jalankan();
-		Scanner input = new Scanner(System.in);
 
 		public void jalankan() {
 			login();
@@ -57,7 +56,7 @@ class FinancialTracker{
 			}
 		}
 
-
+		Scanner input = new Scanner(System.in);
 		int fitur;
 
 		do{
