@@ -69,4 +69,16 @@ class FianancialTracker{
 
 		} while (fitur != 8);
 	}
+
+	public static void tambahTransaksi(Scanner input, String jenis){
+		if (jumlahTransaksi >= daftarTransaksi.length){
+			System.out.println("Penyimpanan Transaksi Sudah Penuh");
+			return;
+		}
+
+		System.out.println("\n===== TAMBAH " + jenis.toUpperCase() + "====="); //toUpperCase hanya agar hurufnya menjadi huruf kapital.
+
+		System.out.println("Masukkan Keterangan : ");
+		String keterangan = input.nextLine();
+	}
 }
