@@ -50,4 +50,14 @@ public class FinancialTracker{
 
 		} while (fitur != 8);
 	}
+
+	public static void tambahPemasukan(){
+
+	}
+
+	public static void tambahPengeluaran(){
+
+	}
+
+
 }
