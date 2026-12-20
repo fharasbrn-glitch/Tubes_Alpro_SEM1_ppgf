@@ -1,4 +1,4 @@
-import java.util.Arraylist;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 class FianancialTracker{
@@ -11,7 +11,7 @@ class FianancialTracker{
 		double nominal;
 		String tanggal;
 
-		Transaksi(String jenis, String keterangan, string kategori, double nominal, string tanggal){
+		Transaksi(String jenis, String keterangan, String kategori, double nominal, String tanggal){
 			this.jenis = jenis;
 			this.keterangan = keterangan;
 			this.kategori = kategori;
@@ -33,6 +33,28 @@ class FianancialTracker{
 
 		double persentase(){
 			return terkumpul/target * 100;
+		}
+	}
+
+	static final String USERNAME = "powerpuff";
+	static final String PASSWORD = "3girls";
+
+	public static void login(Scanner input) {
+		boolean berhasil = false;
+
+		while (berhasil) {
+			System.out.println("Username : ");
+			String user = input.nextLine();
+			System.out.println("Password : ");
+			String pass = input.nextLine();
+
+			if (user.equals(USERNAME) && pass.equals(PASSWORD)) {
+				berhasil  = true;
+				System.out.println("Login Berhasil!");
+			} else {
+				System.out.println("Login Gagal! Username atau Password Salah.\n");
+			}
+
 		}
 	}
 
