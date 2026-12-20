@@ -12,7 +12,13 @@ class FianancialTracker{
 		double nominal;
 		String tanggal;
 
-		Transaksi(String jenis, )
+		Transaksi(String jenis, String keterangan, string kategori, double nominal, string tanggal){
+			this.jenis      = jenis;
+			this.keterangan = keterangan;
+			this.kategori   = kategori;
+			this.nominal = nominal;
+			this.tanggal = tanggal
+		}
 	}
 	
 }
