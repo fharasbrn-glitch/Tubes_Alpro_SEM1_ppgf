@@ -1,8 +1,8 @@
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-class FianancialTracker{
-	public String = username;
+class FinancialTracker{
 
 	class Transaksi{
 		String jenis;
@@ -38,6 +38,15 @@ class FianancialTracker{
 
 	static final String USERNAME = "powerpuff";
 	static final String PASSWORD = "3girls";
+
+	static final String[] KATEGORI_PEMASUKAN = {"Uang saku", "Gaji", "Tabungan", "Penjualan", "Freelance", "Beasiswa", "Bonus"};
+	static final String[] KATEGORI_PENGELUARAN = {"Makanan", "Transportasi", "Kebutuhan kuliah", "Hiburan"};
+	static final String[] PRIODE = {"Harian", "Mingguan", "Bulanan"};
+
+	static ArrayList<Transaksi> daftarTransaksi = new ArrayList<>();
+	static String rupiah(double nominal){
+		DecimalFormat format = new DecimalFormat("#,###")
+	}
 
 	public static void login(Scanner input) {
 		boolean berhasil = false;
