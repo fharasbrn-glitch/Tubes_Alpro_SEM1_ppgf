@@ -16,7 +16,7 @@ class FinancialTracker{
 			this.keterangan = keterangan;
 			this.kategori = kategori;
 			this.nominal = nominal;
-			this.tanggal = tanggal
+			this.tanggal = tanggal;
 		}
 	}
 
@@ -45,7 +45,7 @@ class FinancialTracker{
 
 	static ArrayList<Transaksi> daftarTransaksi = new ArrayList<>();
 	static String rupiah(double nominal){
-		DecimalFormat format = new DecimalFormat("#,###")
+		DecimalFormat format = new DecimalFormat("#,###");
 	}
 
 	public static void login(Scanner input) {
