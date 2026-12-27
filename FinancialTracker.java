@@ -182,6 +182,8 @@ class FinancialTracker{
 		Scanner input = new Scanner(System.in);
 		int fitur;
 
+		login(input);
+
 		do{
 			System.out.println("\n===== PERSONAL FINANCIAL TRACKER =====");
 			System.out.println("1. Tambah Pemasukan");
