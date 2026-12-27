@@ -32,10 +32,7 @@ class FinancialTracker{
 		}
 
 		double persentase(){
-			if(target <= 0){
-				return 0;
-			}
-			return (terkumpul/target) * 100;
+			return terkumpul/target * 100;
 		}
 	}
 
@@ -70,12 +67,120 @@ class FinancialTracker{
 		}
 	}
 
+	static String pilihMenu(Scanner input, String judul, String[] pilihan){
+		while (true){
+			System.out.println("\n" + judul + " : ");
+			for (int i = 0; i < pilihan.lenght; i++){
+				System.out.println((i + 1) + " . " + pilihan[i]);
+			}
+			System.out.println("Pilih : ");
+
+			try {
+				int nomor = Integer.parseInt(input.nextLine().trim());
+				if (nomor >= 0 && !Double.isInfinite(nominal)){
+					return nominal;
+				}
+			} catch (NumberFormatException e){
+
+			} System.out.println("Nominal harus berupa angka lebih dari 0!");
+		}
+	}
+
+	public static void tambahTransaksi(Scanner input, String jenis){
+		System.out.println("\n===== TAMBAH" + jenis.toUpperCase() + "======");
+
+		String kategori;
+		String priode = " - ";
+
+		if (jenis.equals("Pemasukan")){
+			kategori = pilihMenu(input, "jenis pemasukan", KATEGORI_PEMASUKAN);
+		} else {
+			priode = pilihMenu(input, "priode", PRIODE);
+		}
+
+		System.out.println("Masukkan Keterangan : ");
+		String keterangan = input.nextLine();
+		double nominal = inputNominal(input);
+
+		System.out.println("Masukkan Tanggal (dd, mm, yyyy) : ");
+		String tanggal = input.nextLine();
+
+		daftarTransaksi.add(new Transaksi(jenis, keterangan, kategori, priode, nominal, tanggal));
+
+		System.out.println(jenis + " " + rupiah(nominal) + "berhasil disimpan!");
+	}
+
+	static double total(String jenis){
+		double hasil = 0;
+		for (Transaksi t : daftarTransaksi){
+			if (t.jenis.equals(jenis)){
+				hasil += t.nominal;
+			}
+		}
+		return hasil;
+	}
+
+	static void tampilkanRiwayat(){
+		System.out.println("\n===== RIWAYAT TRANSAKSI ======");
+		if (daftarTransaksi.isEmpty()){
+			System.out.println("Belum ada transaksi");
+			return;
+		}
+
+		String baris = "%-12s %-12s %-17s %-9s %16s  %s%n";
+		System.out.printf(baris, "Tanggal", "Jenis", "Kategori", "Periode", "Nominal", "Keterangan");
+		for (Transaksi t : daftarTransaksi){
+			System.out.println(baris, t.tanggal, t.kategori, t.priode, rupiah(t.nominal), t.keterangan);
+		}
+	}
+
+	static void tampilkanSaldo(){
+		double masuk = total("Pemasukan");
+		double keluar = total("Pengeluaran");
+
+		System.out.println("\n===== SALDO =====");
+		System.out.printf("%-18s %16s%n", "Total Pemasukan", rupiah(masuk));
+		System.out.printf("%-18s %16s%n", "Total Pengeluaran", rupiah(keluar));
+		System.out.printf("%-18s %16s%n", "Saldo", rupiah(masuk - keluar));
+	}
+
+	static void tampilkanPresentase(){
+		System.out.println("\n===== PENGELUARAN PER KATEGORI =====");
+		double semua = total("Pengeluaran");
+		if (semua == 0){
+			System.out.println("Belum ada pengeluaran");
+			return;
+		}
+
+		for (String kategori : KATEGORI_PENGELUARAN) {
+			double jumlah = total("Pengeluaran");
+			if (semua == 0) {
+			System.out.println("Belum ada pengeluaran.");
+			return;
+		}
+
+		for (String kategori : KATEGORI_PENGELUARAN) {
+			double jumlah = 0;
+			for (Transaksi t : daftarTransaksi) {
+				if (t.jenis.equals("Pengeluaran") && t.kategori.equals(kategori)) {
+					jumlah += t.nominal;
+				}
+			}
+
+			double persen = jumlah / semua * 100;
+
+			String batang = "";
+			for (int i = 0; i < Math.round(persen / 5); i++) {
+				batang += "#";
+			}
+			System.out.printf("%-17s %-20s %5.1f%%  %s%n", kategori, batang, persen, rupiah(jumlah));
+
+		}
+	}
+
 	public static void main(String[] args){
 		Scanner input = new Scanner(System.in);
-
-		login(input);
-
-		int fitur = 0;
+		int fitur;
 
 		do{
 			System.out.println("\n===== PERSONAL FINANCIAL TRACKER =====");
@@ -90,14 +195,6 @@ class FinancialTracker{
 
 			System.out.println("Pilih Menu : ");
 			fitur = input.nextInt();
-
-			String rawPilihan = input.nextLine().trim();
-			try{
-				fitur = Integer.parseInt(rawPilihan);
-			} catch (NumberFormatException ext) {
-				System.out.println("Input Angka : ");
-				continue;
-			}
 
 			switch (fitur){
 			case 1:
@@ -130,47 +227,16 @@ class FinancialTracker{
 
 		} while (fitur != 8);
 	}
-	// Fitur 1&2 : Pemasukan / Pengeluaran
-	public static void tambahTransaksi(String jenis){
-		String[] daftarKategori;
-		if (jenis.equals("Pemasukan")){
-			daftarKategori = KATEGORI_PEMASUKAN;
-		} else {
-			daftarKategori = KATEGORI_PENGELUARAN;
+
+	public static void tambahTransaksi(Scanner input, String jenis){
+		if (jumlahTransaksi >= daftarTransaksi.length){
+			System.out.println("Penyimpanan Transaksi Sudah Penuh");
+			return;
 		}
 
 		System.out.println("\n===== TAMBAH " + jenis.toUpperCase() + "====="); //toUpperCase hanya agar hurufnya menjadi huruf kapital.
-		String keterangan = bacaTeks("MAsukkan Keterangan : ");
-		String kategori = pilihOpsi("Pilih Kategori : ", daftarKategori);
 
-		double nominal = 0;
-		while (nominal <= 0) {
-			nominal = bacaDesimal("Masukkan Nominal (> 0): ");
-			if (nominal <= 0) {
-				System.out.println("Nominal harus lebih dari 0!");
-			}
-		}
-
-		String tanggal = bacaTeks("Masukkan Tanggal (misal 09/11/2026) : ");
-
-		daftarTransaksi.add(new Transaksi(jenis, keteranagan, kategori, nominal, tanggal));
-		System.out.println("Data " + jenis + " berhasil disimpan.");
+		System.out.println("Masukkan Keterangan : ");
+		String keterangan = input.nextLine();
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
