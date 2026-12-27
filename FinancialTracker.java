@@ -198,7 +198,7 @@ class FinancialTracker{
 			System.out.println("Pilih Menu : ");
 
 			try {
-				fitur = integer.paseInt(input.nextInt().trim();
+				fitur = integer.parseInt(input.nextInt().trim());
 			} catch (NumberFormatException e){
 
 			}
