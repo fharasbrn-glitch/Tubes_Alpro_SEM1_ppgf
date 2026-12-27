@@ -32,7 +32,10 @@ class FinancialTracker{
 		}
 
 		double persentase(){
-			return terkumpul/target * 100;
+			if(target <= 0){
+				return 0;
+			}
+			return (terkumpul/target) * 100;
 		}
 	}
 
@@ -69,7 +72,10 @@ class FinancialTracker{
 
 	public static void main(String[] args){
 		Scanner input = new Scanner(System.in);
-		int fitur;
+
+		login(input);
+
+		int fitur = 0;
 
 		do{
 			System.out.println("\n===== PERSONAL FINANCIAL TRACKER =====");
@@ -84,6 +90,14 @@ class FinancialTracker{
 
 			System.out.println("Pilih Menu : ");
 			fitur = input.nextInt();
+
+			String rawPilihan = input.nextLine().trim();
+			try{
+				fitur = Integer.parseInt(rawPilihan);
+			} catch (NumberFormatException ext) {
+				System.out.println("Input Angka : ");
+				continue;
+			}
 
 			switch (fitur){
 			case 1:
@@ -116,16 +130,47 @@ class FinancialTracker{
 
 		} while (fitur != 8);
 	}
-
-	public static void tambahTransaksi(Scanner input, String jenis){
-		if (jumlahTransaksi >= daftarTransaksi.length){
-			System.out.println("Penyimpanan Transaksi Sudah Penuh");
-			return;
+	// Fitur 1&2 : Pemasukan / Pengeluaran
+	public static void tambahTransaksi(String jenis){
+		String[] daftarKategori;
+		if (jenis.equals("Pemasukan")){
+			daftarKategori = KATEGORI_PEMASUKAN;
+		} else {
+			daftarKategori = KATEGORI_PENGELUARAN;
 		}
 
 		System.out.println("\n===== TAMBAH " + jenis.toUpperCase() + "====="); //toUpperCase hanya agar hurufnya menjadi huruf kapital.
+		String keterangan = bacaTeks("MAsukkan Keterangan : ");
+		String kategori = pilihOpsi("Pilih Kategori : ", daftarKategori);
 
-		System.out.println("Masukkan Keterangan : ");
-		String keterangan = input.nextLine();
+		double nominal = 0;
+		while (nominal <= 0) {
+			nominal = bacaDesimal("Masukkan Nominal (> 0): ");
+			if (nominal <= 0) {
+				System.out.println("Nominal harus lebih dari 0!");
+			}
+		}
+
+		String tanggal = bacaTeks("Masukkan Tanggal (misal 09/11/2026) : ");
+
+		daftarTransaksi.add(new Transaksi(jenis, keteranagan, kategori, nominal, tanggal));
+		System.out.println("Data " + jenis + " berhasil disimpan.");
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
