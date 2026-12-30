@@ -425,7 +425,7 @@ class FinancialTracker{
 			System.out.println("4. Tampilkan Saldo");
 			System.out.println("5. Peresentase Pengeluaran Per-Kategori");
 			System.out.println("6. Saving Goals");
-			System.out.println("7. Budget & Batas Harian");
+			System.out.println("7. Budget & Batas");
 			System.out.println("8. Keluar");
 
 			System.out.print("Pilih Menu : ");
