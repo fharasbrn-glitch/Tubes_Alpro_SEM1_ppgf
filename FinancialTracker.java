@@ -8,15 +8,13 @@ class FinancialTracker{
 		String jenis;
 		String keterangan;
 		String kategori;
-		String priode;
 		double nominal;
 		String tanggal;
 
-		Transaksi(String jenis, String keterangan, String kategori, String priode, double nominal, String tanggal){
+		Transaksi(String jenis, String keterangan, String kategori, double nominal, String tanggal){
 			this.jenis = jenis;
 			this.keterangan = keterangan;
 			this.kategori = kategori;
-			this.priode = priode;
 			this.nominal = nominal;
 			this.tanggal = tanggal;
 		}
@@ -38,12 +36,25 @@ class FinancialTracker{
 		}
 	}
 
+	static class Budget {
+		String kategori;
+		String priode;
+		double batasAnggaran;
+
+		Budget(String kategori, String priode, double batasAnggaran){
+			this.kategori = kategori;
+			this.priode = priode;
+			this.batasAnggaran = batasAnggaran;
+		}
+	}
+
 	static final String USERNAME = "powerpuff";
 	static final String PASSWORD = "3girls";
 
-	static final String[] KATEGORI_PEMASUKAN = {"Uang saku", "Gaji", "Tabungan", "Penjualan", "Freelance", "Beasiswa", "Bonus"};
-	static final String[] KATEGORI_PENGELUARAN = {"Makanan", "Transportasi", "Kebutuhan kuliah", "Hiburan"};
+	static final String[] KATEGORI_PEMASUKAN = {"Uang saku", "Gaji", "Tabungan", "Penjualan", "Freelance", "Beasiswa", "Bonus", "Hadiah", "Lainnya"};
+	static final String[] KATEGORI_PENGELUARAN = {"Makanan", "Transportasi", "Kebutuhan kuliah", "Hiburan", "Lainnya"};
 	static final String[] PRIODE = {"Harian", "Mingguan", "Bulanan"};
+	static final String[] KATEGORI_BUDGET = {"Semua Kategori", "Makanan", "Transportasi", "Kebutuhan kuliah", "Hiburan","Lainnya"};
 
 	static ArrayList<Transaksi> daftarTransaksi = new ArrayList<>();
 	static String rupiah(double nominal){
@@ -107,18 +118,54 @@ class FinancialTracker{
 		}
 	}
 
+	static double inputTabunganAwal(Scanner input){
+		while  (true){
+			System.out.println("Masukkan Tabungan Awal : Rp ");
+			String teks = input.nextLine().trim().replace(".","").replace(",",".");
+
+			try{
+				double nominal = Double.parseDouble(teks);
+				if (nominal >= 0 && !Double.isInfinite(nominal)) {
+					return nominal;
+				}
+			}
+
+			catch (NumberFormatException e){
+
+			}
+
+			System.out.println("Nominal Harus Berupa Angka dan Tidak Boleh Negatif!");
+		}
+	}
+
+	static int inputHariTersisa(Scanner input){
+		while (true){
+			System.out.println("Masukkan jumlah hari tersisa dalam periode : ");
+			try{
+				int hari = Integer.parseInt(input.nextLine().trim());
+				if (hari > 0){
+					return hari;
+				}
+			}
+
+			catch (NumberFormatException e){
+
+			}
+
+			System.out.println("Jumlah Hari Tersisa Harus Lebih dari Nol!");
+		}
+	}
 
 	public static void tambahTransaksi(Scanner input, String jenis){
 		System.out.println("\n===== TAMBAH" + jenis.toUpperCase() + "======");
 
 		String kategori;
-		String priode = " - ";
+		
 
 		if (jenis.equals("Pemasukan")){
 			kategori = pilihMenu(input, "jenis pemasukan", KATEGORI_PEMASUKAN);
 		} else {
 			kategori = pilihMenu(input, "kategori pengeluaran", KATEGORI_PENGELUARAN);
-			priode = pilihMenu(input, "priode", PRIODE);
 		}
 
 		System.out.print("Masukkan Keterangan : ");
@@ -128,9 +175,13 @@ class FinancialTracker{
 		System.out.print("Masukkan Tanggal (dd, mm, yyyy) : ");
 		String tanggal = input.nextLine();
 
-		daftarTransaksi.add(new Transaksi(jenis, keterangan, kategori, priode, nominal, tanggal));
+		daftarTransaksi.add(new Transaksi(jenis, keterangan, kategori, nominal, tanggal));
 
 		System.out.println(jenis + " " + rupiah(nominal) + " berhasil disimpan!");
+
+		if (jenis.equals("Pengeluaran")){
+			cekPeringatanBudgetOtomatis(kategori);
+		}
 	}
 
 	static double total(String jenis){
@@ -150,10 +201,10 @@ class FinancialTracker{
 			return;
 		}
 
-		String baris = "%-12s %-12s %-17s %-9s %16s  %s%n";
-		System.out.printf(baris, "Tanggal", "Jenis", "Kategori", "Periode", "Nominal", "Keterangan");
+		String baris = "%-12s %-12s %-17s %16s  %s%n";
+		System.out.printf(baris, "Tanggal", "Jenis", "Kategori", "Nominal", "Keterangan");
 		for (Transaksi t : daftarTransaksi){
-			System.out.printf(baris, t.tanggal, t.jenis, t.kategori, t.priode, rupiah(t.nominal), t.keterangan);
+			System.out.printf(baris, t.tanggal, t.jenis, t.kategori, rupiah(t.nominal), t.keterangan);
 		}
 	}
 
@@ -195,7 +246,7 @@ class FinancialTracker{
 	}
 
 	static ArrayList<SavingGoals> daftarGoals = new ArrayList<>();
-	static double batasHarian = 0;
+	static ArrayList<Budget> daftarBudget = new ArrayList<>();
 
 	static void menuSavingGoals(Scanner input){
 		String pilih = pilihMenu(input, "Saving Goals", new String[]{"Tambah Target", "Isi Tabungan", "Lihat Target" });
@@ -206,8 +257,20 @@ class FinancialTracker{
 
             System.out.println("Jumlah target");
             double target = inputNominal(input);
-            daftarGoals.add(new SavingGoals(nama, target, 0));
+            double terkumpul = inputTabunganAwal(input);
 
+            if(terkumpul > target){
+            	System.out.println("tabungan Awal Melebihi Target! Naikkan Target Mnejadi " + rupiah(terkumpul) + "? (y/n) : ");
+            	String konfrimasi = input.nextLine().trim();
+            	if (konfrimasi.equalsIgnoreCase("y")){
+            		target = terkumpul;
+            	} else {
+            		System.out.println("Target dibatalkan karena tabungan melebihi target.");
+            		return;
+            	}
+            }
+
+            daftarGoals.add(new SavingGoals(nama, target, terkumpul));
             System.out.println("Target berhasil disimpan!");
             return;
         }	
@@ -228,7 +291,21 @@ class FinancialTracker{
                     return;
                 }
                 SavingGoals g = daftarGoals.get(nomor - 1);
-                g.terkumpul += inputNominal(input);
+                double tambah = inputNominal(input);
+                double totalBaru = g.terkumpul + tambah;
+
+                if (totalBaru > g.target){
+                	System.out.println("Total tabungan (" + rupiah(totalBaru) + "melebihi target (" + rupiah(g.target) + "). Ubah target menjadi " + rupiah(totalBaru) + "? (y/n) : ");
+                	String konfrimasi = input.nextLine().trim();
+                	if (konfrimasi.equalsIgnoreCase("y")){
+                		g.target = totalBaru;
+                	} else {
+                		System.out.println("Penambahan tabungan dibatalkan.");
+                		return;
+                	}
+                }
+
+                g.terkumpul = totalBaru;
                 System.out.printf("Tabungan masuk! Sekarang %.1f%%%n", g.persentase());
             } catch (NumberFormatException e){
                 System.out.println("Nomor tidak valid!");
@@ -236,37 +313,103 @@ class FinancialTracker{
         }
     }
 
-    static void menuBudget(Scanner input){
-    	String pilih = pilihMenu(input, "Budget", new String[]{"Atur Batas Harian", "Cek Pengeluaran"});
-
-    	if (pilih.equals("Atur Batas Harian")){
-    		batasHarian = inputNominal(input);
-    		System.out.println("Batas Harian : " + rupiah(batasHarian));
-    		return;
+    static double hitungPengeluaranBudget(Budget b){
+    	double totalKeluar = 0;
+    	for (Transaksi t : daftarTransaksi){
+    		if (t.jenis.equals("Pengeluaran")){
+    			if (b.kategori.equals("Semua Kategori") || t.kategori.equals(b.kategori)){
+    				totalKeluar += t.nominal;
+    			}
+    		}
     	}
-    	if (batasHarian == 0){
-    		System.out.println("Atur batas harian dulu");
-    		return;
-    	}
-    	System.out.print("Tanggal yang dicek : ");
-        String tanggal = input.nextLine().trim();
-
-        double jumlah = 0;
-        for (Transaksi t : daftarTransaksi){
-            if (t.jenis.equals("Pengeluaran") && t.tanggal.trim().equals(tanggal)){
-                jumlah += t.nominal;
-            }
-        }
-
-        System.out.println("Pengeluaran : " + rupiah(jumlah));
-        System.out.println("Batas       : " + rupiah(batasHarian));
-
-        if (jumlah > batasHarian){
-            System.out.println("Awas! Lewat batas " + rupiah(jumlah - batasHarian));
-        } else {
-            System.out.println("Aman, sisa " + rupiah(batasHarian - jumlah));
-        }
+    	return totalKeluar;
     }
+
+    static void cekPeringatanBudgetOtomatis(String kategori){
+    	for (Budget b : daftarBudget){
+    		if (b.kategori.equals("Semua Kategori") || b.kategori.equals(kategori)){
+    			double terpakai = hitungPengeluaranBudget(b);
+    			double persen = (terpakai / b.batasAnggaran) * 100;
+    			if (persen >= 100){
+    				System.out.printf("[PERINGATAN] Penggunan Anggran %s (%s) mencapai %.1f%% (>= 80%%) !%n", b.kategori, b.priode, persen);
+    			} else if (persen >= 80) {
+    				System.out.printf("[PERINGATAN] Pengunaan anggran %s (%s) mencapai %.1f%% (>= 80%%)!%n", b.kategori, b.priode, persen);
+    			}
+    		}
+    	}
+    }
+
+    static void menuBudget(Scanner input) {
+		String pilih = pilihMenu(input, "Budget & Pengeluaran Harian",
+				new String[]{"Atur Anggaran", "Cek Anggaran & Batas Harian"});
+
+		if (pilih.equals("Atur Anggaran")) {
+			String kategori = pilihMenu(input, "Kategori / Jenis Anggaran", KATEGORI_BUDGET);
+			String priode = pilihMenu(input, "Periode Anggaran", PRIODE);
+			double batas = inputNominal(input);
+
+			for (Budget b : daftarBudget) {
+				if (b.kategori.equals(kategori) && b.priode.equals(priode)) {
+					b.batasAnggaran = batas;
+					System.out.println("Anggaran diperbarui : " + kategori + " (" + priode + ") = " + rupiah(batas));
+					return;
+				}
+			}
+
+			daftarBudget.add(new Budget(kategori, priode, batas));
+			System.out.println("Anggaran disimpan : " + kategori + " (" + priode + ") = " + rupiah(batas));
+			return;
+		}
+
+		if (daftarBudget.isEmpty()) {
+			System.out.println("Belum ada anggaran, atur anggaran terlebih dahulu.");
+			return;
+		}
+
+		System.out.println("\nDaftar Anggaran :");
+		for (int i = 0; i < daftarBudget.size(); i++) {
+			Budget b = daftarBudget.get(i);
+			System.out.println((i + 1) + ". " + b.kategori + " (" + b.priode + ") - " + rupiah(b.batasAnggaran));
+		}
+
+		System.out.print("Pilih nomor anggaran : ");
+		try {
+			int nomor = Integer.parseInt(input.nextLine().trim());
+			if (nomor < 1 || nomor > daftarBudget.size()) {
+				System.out.println("Nomor tidak valid!");
+				return;
+			}
+
+			Budget b = daftarBudget.get(nomor - 1);
+			double terpakai = hitungPengeluaranBudget(b);
+			double sisa = b.batasAnggaran - terpakai;
+			double persen = (terpakai / b.batasAnggaran) * 100;
+
+			System.out.println("\n===== STATUS ANGGARAN =====");
+			System.out.println("Kategori/Jenis : " + b.kategori + " (" + b.priode + ")");
+			System.out.println("Batas Anggaran : " + rupiah(b.batasAnggaran));
+			System.out.println("Terpakai       : " + rupiah(terpakai) + String.format(" (%.1f%%)", persen));
+			System.out.println("Sisa Anggaran  : " + rupiah(sisa));
+
+			if (persen >= 100) {
+				System.out.println("Peringatan     : Anggaran sudah terlampaui!");
+			} else if (persen >= 80) {
+				System.out.println("Peringatan     : Penggunaan anggaran mencapai >= 80%!");
+			} else {
+				System.out.println("Status         : Aman");
+			}
+
+			int hariTersisa = inputHariTersisa(input);
+			if (sisa > 0) {
+				double batasHarian = sisa / hariTersisa;
+				System.out.println("Batas pengeluaran harian (" + hariTersisa + " hari tersisa) : " + rupiah(batasHarian));
+			} else {
+				System.out.println("Batas pengeluaran harian : Rp0 (sisa anggaran habis/minus).");
+			}
+		} catch (NumberFormatException e) {
+			System.out.println("Nomor tidak valid!");
+		}
+	}
 
 	public static void main(String[] args){
 		Scanner input = new Scanner(System.in);
