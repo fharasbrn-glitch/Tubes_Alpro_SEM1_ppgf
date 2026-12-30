@@ -22,11 +22,13 @@ class FinancialTracker{
 
 	static class SavingGoals{
 		String nama;
+		int bulan;
 		double target;
 		double terkumpul;
 
-		SavingGoals(String nama, double target, double terkumpul){
+		SavingGoals(String nama, int bulan, double target, double terkumpul){
 			this.nama = nama;
+			this.bulan = bulan;
 			this.target = target;
 			this.terkumpul = terkumpul;
 		}
@@ -40,11 +42,15 @@ class FinancialTracker{
 		String kategori;
 		String priode;
 		double batasAnggaran;
+		String mulai;
+		String selesai;
 
-		Budget(String kategori, String priode, double batasAnggaran){
+		Budget(String kategori, String priode, double batasAnggaran, String mulai, String selesai){
 			this.kategori = kategori;
 			this.priode = priode;
 			this.batasAnggaran = batasAnggaran;
+			this.mulai = mulai;
+			this.selesai = selesai;
 		}
 	}
 
@@ -120,7 +126,7 @@ class FinancialTracker{
 
 	static double inputTabunganAwal(Scanner input){
 		while  (true){
-			System.out.println("Masukkan Tabungan Awal : Rp ");
+			System.out.print("Masukkan Tabungan Awal : Rp ");
 			String teks = input.nextLine().trim().replace(".","").replace(",",".");
 
 			try{
@@ -138,21 +144,47 @@ class FinancialTracker{
 		}
 	}
 
-	static int inputHariTersisa(Scanner input){
+	static int nomorHari(String teks){
+		String[] p = teks.trim().split("[\\s,./-]+");
+		if (p.length != 3) return -1;
+		try{
+			int d = Integer.parseInt(p[0]);
+			int m = Integer.parseInt(p[1]);
+			int y = Integer.parseInt(p[2]);
+			int[] hari = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+			if (y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)) hari[1] = 29;
+			if (y < 1 || y > 9999 || m < 1 || m > 12 || d < 1 || d > hari[m - 1]) return -1;
+
+			int n = y - 1;
+			int total = n * 365 + n / 4 - n / 100 + n / 400 + d;
+			for (int i = 0; i < m - 1; i++) total += hari[i];
+			return total;
+		} catch (NumberFormatException e){
+			return -1;
+		}
+	}
+
+	static String inputTanggal(Scanner input, String pesan){
 		while (true){
-			System.out.println("Masukkan jumlah hari tersisa dalam periode : ");
+			System.out.print(pesan);
+			String teks = input.nextLine().trim();
+			if (nomorHari(teks) != -1) return teks;
+			System.out.println("Tanggal tidak valid! Contoh: 30, 12, 2026");
+		}
+	}
+
+	static int inputBulan(Scanner input) {
+		while (true) {
+			System.out.print("Mau nabung berapa bulan : ");
 			try{
-				int hari = Integer.parseInt(input.nextLine().trim());
-				if (hari > 0){
-					return hari;
+				int bulan = Integer.parseInt(input.nextLine().trim());
+				if (bulan > 0) {
+					return  bulan;
 				}
-			}
-
-			catch (NumberFormatException e){
+			} catch (NumberFormatException e){
 
 			}
-
-			System.out.println("Jumlah Hari Tersisa Harus Lebih dari Nol!");
+			System.out.println("Jumlah Bulan Harus Angka Lebih dari Nol!");
 		}
 	}
 
@@ -172,8 +204,7 @@ class FinancialTracker{
 		String keterangan = input.nextLine();
 		double nominal = inputNominal(input);
 
-		System.out.print("Masukkan Tanggal (dd, mm, yyyy) : ");
-		String tanggal = input.nextLine();
+		String tanggal = inputTanggal(input, "Masukkan Tanggal (dd, mm, yyyy) : ");
 
 		daftarTransaksi.add(new Transaksi(jenis, keterangan, kategori, nominal, tanggal));
 
@@ -182,9 +213,9 @@ class FinancialTracker{
 		if (jenis.equals("Pengeluaran")){
 			cekPeringatanBudgetOtomatis(kategori);
 		}
-	}
+	} 
 
-	static double total(String jenis){
+	static double total(String jenis) {
 		double hasil = 0;
 		for (Transaksi t : daftarTransaksi){
 			if (t.jenis.equals(jenis)){
@@ -209,13 +240,10 @@ class FinancialTracker{
 	}
 
 	static void tampilkanSaldo(){
-		double masuk = total("Pemasukan");
-		double keluar = total("Pengeluaran");
+		double saldo = total("Pemasukan") - total("Pengeluaran");
 
 		System.out.println("\n===== SALDO =====");
-		System.out.printf("%-18s %16s%n", "Total Pemasukan", rupiah(masuk));
-		System.out.printf("%-18s %16s%n", "Total Pengeluaran", rupiah(keluar));
-		System.out.printf("%-18s %16s%n", "Saldo", rupiah(masuk - keluar));
+		System.out.printf("%-18s %16s%n", "Saldo", rupiah(saldo));
 	}
 
 	static void tampilkanPresentase(){
@@ -254,6 +282,7 @@ class FinancialTracker{
 		if (pilih.equals("Tambah Target")){
             System.out.print("Nama target : ");
             String nama = input.nextLine();
+            int bulan = inputBulan(input);
 
             System.out.println("Jumlah target");
             double target = inputNominal(input);
@@ -270,7 +299,7 @@ class FinancialTracker{
             	}
             }
 
-            daftarGoals.add(new SavingGoals(nama, target, terkumpul));
+            daftarGoals.add(new SavingGoals(nama, bulan, target, terkumpul));
             System.out.println("Target berhasil disimpan!");
             return;
         }	
@@ -280,7 +309,7 @@ class FinancialTracker{
         }	
         for (int i = 0; i < daftarGoals.size(); i++){
             SavingGoals g = daftarGoals.get(i);
-            System.out.printf("%d. %s : %s dari %s (%.1f%%)%n", i + 1, g.nama, rupiah(g.terkumpul), rupiah(g.target), g.persentase());
+            System.out.printf("%d. %s (%d bulan) : %s dari %s (%.1f%%)%n", i + 1, g.nama, g.bulan, rupiah(g.terkumpul), rupiah(g.target), g.persentase());
         }
         if (pilih.equals("Isi Tabungan")){
             System.out.print("Pilih nomor target : ");
@@ -314,16 +343,21 @@ class FinancialTracker{
     }
 
     static double hitungPengeluaranBudget(Budget b){
-    	double totalKeluar = 0;
-    	for (Transaksi t : daftarTransaksi){
-    		if (t.jenis.equals("Pengeluaran")){
-    			if (b.kategori.equals("Semua Kategori") || t.kategori.equals(b.kategori)){
-    				totalKeluar += t.nominal;
-    			}
-    		}
-    	}
-    	return totalKeluar;
+    double totalKeluar = 0;
+    for (Transaksi t : daftarTransaksi){
+        if (t.jenis.equals("Pengeluaran")){
+            if (b.kategori.equals("Semua Kategori") || t.kategori.equals(b.kategori)){
+                int tanggal = nomorHari(t.tanggal);
+
+                if (tanggal >= nomorHari(b.mulai) && tanggal <= nomorHari(b.selesai)){
+                    totalKeluar += t.nominal;
+                }
+            }
+        }
     }
+
+    return totalKeluar;
+}
 
     static void cekPeringatanBudgetOtomatis(String kategori){
     	for (Budget b : daftarBudget){
@@ -348,15 +382,24 @@ class FinancialTracker{
 			String priode = pilihMenu(input, "Periode Anggaran", PRIODE);
 			double batas = inputNominal(input);
 
+			String mulai = inputTanggal(input, "Dari Tanggal (dd, mm, yyyy) : ");
+			String selesai = inputTanggal(input, "Sampai Tanggal (dd, mm, yyyy) : ");
+			while (nomorHari(selesai) < nomorHari(mulai)) {
+				System.out.println("Tanggal selesai tidak boleh sebelum tanggal mulai!");
+				selesai = inputTanggal(input, "Sampai Tanggal (dd, mm, yyyy) : ");
+			}
+
 			for (Budget b : daftarBudget) {
 				if (b.kategori.equals(kategori) && b.priode.equals(priode)) {
 					b.batasAnggaran = batas;
+					b.mulai = mulai;
+					b.selesai = selesai;
 					System.out.println("Anggaran diperbarui : " + kategori + " (" + priode + ") = " + rupiah(batas));
 					return;
 				}
 			}
 
-			daftarBudget.add(new Budget(kategori, priode, batas));
+			daftarBudget.add(new Budget(kategori, priode, batas, mulai, selesai));
 			System.out.println("Anggaran disimpan : " + kategori + " (" + priode + ") = " + rupiah(batas));
 			return;
 		}
@@ -369,7 +412,8 @@ class FinancialTracker{
 		System.out.println("\nDaftar Anggaran :");
 		for (int i = 0; i < daftarBudget.size(); i++) {
 			Budget b = daftarBudget.get(i);
-			System.out.println((i + 1) + ". " + b.kategori + " (" + b.priode + ") - " + rupiah(b.batasAnggaran));
+			System.out.println((i + 1) + ". " + b.kategori + " (" + b.priode + ") - " + rupiah(b.batasAnggaran) 
+				+ " [" + b.mulai + " s/d " + b.selesai + "]");
 		}
 
 		System.out.print("Pilih nomor anggaran : ");
@@ -387,6 +431,7 @@ class FinancialTracker{
 
 			System.out.println("\n===== STATUS ANGGARAN =====");
 			System.out.println("Kategori/Jenis : " + b.kategori + " (" + b.priode + ")");
+			System.out.println("Tanggal        : " + b.mulai + " s/d " + b.selesai);
 			System.out.println("Batas Anggaran : " + rupiah(b.batasAnggaran));
 			System.out.println("Terpakai       : " + rupiah(terpakai) + String.format(" (%.1f%%)", persen));
 			System.out.println("Sisa Anggaran  : " + rupiah(sisa));
@@ -399,10 +444,18 @@ class FinancialTracker{
 				System.out.println("Status         : Aman");
 			}
 
-			int hariTersisa = inputHariTersisa(input);
+			int dari = nomorHari(inputTanggal(input, "Sekarang tanggal berapa (dd, mm, yyyy) : "));
+			if (dari > nomorHari(b.selesai)) {
+				System.out.println("Periode anggaran sudah berakhir.");
+				return;
+			}
+			if (dari < nomorHari(b.mulai)) {
+				dari = nomorHari(b.mulai);
+			}
+
+			int hariTersisa = nomorHari(b.selesai) - dari + 1;
 			if (sisa > 0) {
-				double batasHarian = sisa / hariTersisa;
-				System.out.println("Batas pengeluaran harian (" + hariTersisa + " hari tersisa) : " + rupiah(batasHarian));
+				System.out.println("Batas pengeluaran harian (" + hariTersisa + " hari tersisa) : " + rupiah(sisa / hariTersisa));
 			} else {
 				System.out.println("Batas pengeluaran harian : Rp0 (sisa anggaran habis/minus).");
 			}
